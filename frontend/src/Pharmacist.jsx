@@ -13,27 +13,27 @@ export default function Pharmacist({ user, setStep }) {
   }
 
   async function verifyPrescription(id) {
-        try {
-            const res = await post(
-            "/prescription/verify/" + id +
-            "?username=" + encodeURIComponent(user.username)
-            );
+    try {
+      const res = await post(
+        "/prescription/verify/" + id +
+        "?username=" + encodeURIComponent(user.username)
+      );
 
-            if (typeof res === "string") {
-            alert(res);
-            return;
-            }
+      if (typeof res === "string") {
+        alert(res);
+        return;
+      }
 
-            // ✅ Show decrypted details
-            setVerifiedData(res);
+      // ✅ Show decrypted details
+      setVerifiedData(res);
 
-            // ✅ Remove verified item from pending list instantly
-            setList(prev => prev.filter(p => p.id !== id));
+      // ✅ Remove verified item from pending list instantly
+      setList(prev => prev.filter(p => p.id !== id));
 
-        } catch (e) {
-            alert("Verification failed");
-        }
+    } catch (e) {
+      alert("Verification failed");
     }
+  }
 
 
   async function logout() {
@@ -46,30 +46,76 @@ export default function Pharmacist({ user, setStep }) {
   }, [user.username]);
 
   return (
-    <>
-      <h3>Pharmacist Dashboard</h3>
-
-      {list.map(p => (
-        <div key={p.id} style={{ border: "1px solid black", padding: 10, margin: 10 }}>
-          <p><b>ID:</b> {p.id}</p>
-          <p><b>Patient:</b> {p.patientName}</p>
-          <button onClick={() => verifyPrescription(p.id)}>Verify</button>
+    <div className="dashboard-container">
+      <header className="dashboard-header">
+        <div>
+          <h2>Pharmacist Dashboard</h2>
+          <p className="text-muted">Logged in as {user.username}</p>
         </div>
-      ))}
+        <button
+          className="secondary"
+          style={{ width: "auto" }}
+          onClick={logout}
+        >
+          Logout
+        </button>
+      </header>
+
+      <section style={{ marginBottom: "2rem" }}>
+        <h3>Pending Prescriptions</h3>
+        <div className="dashboard-grid">
+          {list.length > 0 ? (
+            list.map((p) => (
+              <div key={p.id} className="card">
+                <div className="flex-row">
+                  <span className="text-muted">ID: {p.id}</span>
+                </div>
+                <h3 style={{ margin: 0 }}>{p.patientName}</h3>
+                <button
+                  className="primary mt-4"
+                  onClick={() => verifyPrescription(p.id)}
+                >
+                  Verify Now
+                </button>
+              </div>
+            ))
+          ) : (
+            <p className="text-muted">No pending prescriptions at this time.</p>
+          )}
+        </div>
+      </section>
 
       {verifiedData && (
-        <>
-          <hr />
-          <h3>Dispense Medicine</h3>
-          <p><b>ID:</b> {verifiedData.id}</p>
-          <p><b>Patient:</b> {verifiedData.patientName}</p>
-          <p><b>Medicine:</b> {verifiedData.medicine}</p>
-          <p><b>Dosage:</b> {verifiedData.dosage}</p>
-        </>
+        <section className="card" style={{ border: "2px solid var(--primary)" }}>
+          <h3 style={{ color: "var(--primary)" }}>Dispense Medicine</h3>
+          <div className="dashboard-grid">
+            <div>
+              <p className="text-muted">Patient</p>
+              <p style={{ fontWeight: 600 }}>{verifiedData.patientName}</p>
+            </div>
+            <div>
+              <p className="text-muted">Medicine</p>
+              <p style={{ fontWeight: 600, color: "var(--primary)" }}>
+                {verifiedData.medicine}
+              </p>
+            </div>
+            <div>
+              <p className="text-muted">Dosage</p>
+              <p style={{ fontWeight: 600 }}>{verifiedData.dosage}</p>
+            </div>
+            <div>
+              <p className="text-muted">Prescription ID</p>
+              <p style={{ fontWeight: 600 }}>{verifiedData.id}</p>
+            </div>
+          </div>
+          <button
+            className="primary mt-4"
+            onClick={() => setVerifiedData(null)}
+          >
+            Done Dispensing
+          </button>
+        </section>
       )}
-
-      <br />
-      <button onClick={logout}>Logout</button>
-    </>
+    </div>
   );
 }

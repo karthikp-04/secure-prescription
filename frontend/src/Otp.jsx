@@ -34,14 +34,28 @@ export default function Otp({ setStep, user, setUser }) {
   }
 
   return (
-    <>
-      <h2>Enter OTP</h2>
-      <input
-        placeholder="OTP"
-        value={otp}
-        onChange={e => setOtp(e.target.value)}
-      />
-      <button onClick={verify}>Verify OTP</button>
-    </>
+    <div className="auth-container">
+      <div className="card">
+        <h2>Enter OTP</h2>
+        <p className="text-center text-muted" style={{ marginBottom: "1rem" }}>
+          Please enter the code sent to your device
+        </p>
+        <input
+          placeholder="OTP Code"
+          value={otp}
+          onChange={(e) => setOtp(e.target.value)}
+          style={{ textAlign: "center", letterSpacing: "0.5rem", fontSize: "1.25rem" }}
+        />
+        <button className="primary mt-4" onClick={verify}>
+          Verify OTP
+        </button>
+        <button
+          className="secondary mt-4"
+          onClick={() => setStep("login")}
+        >
+          Back to Login
+        </button>
+      </div>
+    </div>
   );
 }

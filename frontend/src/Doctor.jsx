@@ -39,38 +39,88 @@ export default function Doctor({ user, setStep }) {
   }, [user.username]);
 
   return (
-    <>
-      <button onClick={logout}>Logout</button>
-      <hr />
-
-      <h3>Create Prescription</h3>
-      <input
-        placeholder="Patient Name"
-        onChange={e => setP({ ...p, patientName: e.target.value })}
-      />
-      <input
-        placeholder="Medicine"
-        onChange={e => setP({ ...p, medicine: e.target.value })}
-      />
-      <input
-        placeholder="Dosage"
-        onChange={e => setP({ ...p, dosage: e.target.value })}
-      />
-
-      <br /><br />
-      <button onClick={create}>Create Prescription</button>
-
-      <hr />
-
-      <h3>My Prescriptions</h3>
-      {list.map(pr => (
-        <div key={pr.id} style={{ border: "1px solid black", margin: 8 }}>
-          <p>Patient: {pr.patientName}</p>
-          <p>Medicine: {pr.medicine}</p>
-          <p>Dosage: {pr.dosage}</p>
-          <p>Verified: {pr.verified.toString()}</p>
+    <div className="dashboard-container">
+      <header className="dashboard-header">
+        <div>
+          <h2>Doctor Dashboard</h2>
+          <p className="text-muted">Welcome, {user.username}</p>
         </div>
-      ))}
-    </>
+        <button
+          className="secondary"
+          style={{ width: "auto" }}
+          onClick={logout}
+        >
+          Logout
+        </button>
+      </header>
+
+      <section className="card" style={{ marginBottom: "2rem" }}>
+        <h3>Create Prescription</h3>
+        <div className="dashboard-grid">
+          <input
+            placeholder="Patient Name"
+            onChange={(e) => setP({ ...p, patientName: e.target.value })}
+          />
+          <input
+            placeholder="Medicine"
+            onChange={(e) => setP({ ...p, medicine: e.target.value })}
+          />
+          <input
+            placeholder="Dosage"
+            onChange={(e) => setP({ ...p, dosage: e.target.value })}
+          />
+        </div>
+        <button className="primary mt-4" onClick={create}>
+          Create Prescription
+        </button>
+      </section>
+
+      <section>
+        <h3>My Prescriptions</h3>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Medicine</th>
+                <th>Dosage</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.length > 0 ? (
+                list.map((pr) => (
+                  <tr key={pr.id}>
+                    <td>{pr.patientName}</td>
+                    <td>{pr.medicine}</td>
+                    <td>{pr.dosage}</td>
+                    <td>
+                      <span
+                        style={{
+                          padding: "0.25rem 0.5rem",
+                          borderRadius: "999px",
+                          fontSize: "0.75rem",
+                          fontWeight: "bold",
+                          backgroundColor: pr.verified ? "#dcfce7" : "#fef9c3",
+                          color: pr.verified ? "#166534" : "#854d0e",
+                        }}
+                      >
+                        {pr.verified ? "Verified" : "Pending"}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="4" className="text-center text-muted">
+                    No prescriptions found
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }
